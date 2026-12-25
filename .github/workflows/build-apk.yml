@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -29,9 +29,33 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Decode release signing key
+        if: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/bmt-release.jks"
+          echo "BMT_RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/bmt-release.jks" >> "$GITHUB_ENV"
+      - name: Build signed release APK
+        if: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 != '' }}
+        env:
+          BMT_RELEASE_STORE_PASSWORD: ${{ secrets.BMT_RELEASE_STORE_PASSWORD }}
+          BMT_RELEASE_KEY_ALIAS: ${{ secrets.BMT_RELEASE_KEY_ALIAS }}
+          BMT_RELEASE_KEY_PASSWORD: ${{ secrets.BMT_RELEASE_KEY_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Build debug APK (temporary fallback)
+        if: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 == '' }}
         run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK artifact
+      - name: Upload release APK
+        if: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bmt-smart-keyboard-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload debug APK (temporary fallback)
+        if: ${{ secrets.BMT_RELEASE_KEYSTORE_BASE64 == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: bmt-smart-keyboard-debug-apk
