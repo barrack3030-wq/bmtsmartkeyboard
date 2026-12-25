@@ -53,31 +53,31 @@ class BmtInputMethodService : InputMethodService() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
-            if (index == 2) line.addView(keyButton("⇧") {
+            if (index == 2) line.addView(keyButton("⇧", {
                 upperCase = !upperCase
                 renderKeyboard()
-            }, weight = 1.25f)
+            }, 1.25f))
             row.forEach { char ->
                 val label = if (upperCase) char.uppercaseChar().toString() else char.toString()
-                line.addView(keyButton(label) {
+                line.addView(keyButton(label, {
                     commit(label)
                     if (upperCase) { upperCase = false; renderKeyboard() }
-                }, weight = 1f)
+                }, 1f))
             }
-            if (index == 2) line.addView(keyButton("⌫") {
+            if (index == 2) line.addView(keyButton("⌫", {
                 currentInputConnection?.deleteSurroundingText(1, 0)
-            }, weight = 1.25f)
+            }, 1.25f))
             keyboardRoot.addView(line)
         }
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        bottom.addView(keyButton("?123") { commit("?123") }, weight = 1.3f)
-        bottom.addView(keyButton(",") { commit(",") }, weight = 0.8f)
-        bottom.addView(keyButton("Spasi") { commit(" ") }, weight = 3.5f)
-        bottom.addView(keyButton(".") { commit(".") }, weight = 0.8f)
-        bottom.addView(keyButton("↵") { currentInputConnection?.commitText("\n", 1) }, weight = 1.2f)
+        bottom.addView(keyButton("?123", { commit("?123") }, 1.3f))
+        bottom.addView(keyButton(",", { commit(",") }, 0.8f))
+        bottom.addView(keyButton("Spasi", { commit(" ") }, 3.5f))
+        bottom.addView(keyButton(".", { commit(".") }, 0.8f))
+        bottom.addView(keyButton("↵", { currentInputConnection?.commitText("\\n", 1) }, 1.2f))
         keyboardRoot.addView(bottom)
     }
 
@@ -158,10 +158,10 @@ class BmtInputMethodService : InputMethodService() {
                 if (principal > 0 && term > 0) {
                     val total = principal + principal * percent / 100.0 * term
                     val installment = total / term
-                    val result = "Simulasi pembiayaan BMT\nPokok: " + rupiah(principal) +
-                        "\nMargin: " + percent + "% per bulan\nTenor: " + term +
-                        " bulan\nTotal: " + rupiah(total) +
-                        "\nAngsuran per bulan: " + rupiah(installment)
+                    val result = "Simulasi pembiayaan BMT\\nPokok: " + rupiah(principal) +
+                        "\\nMargin: " + percent + "% per bulan\\nTenor: " + term +
+                        " bulan\\nTotal: " + rupiah(total) +
+                        "\\nAngsuran per bulan: " + rupiah(installment)
                     commit(result)
                 }
             }.setNegativeButton("Batal", null).show()
